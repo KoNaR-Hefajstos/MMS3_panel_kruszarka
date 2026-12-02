@@ -18,6 +18,16 @@
 LOG_MODULE_REGISTER(main, LOG_LEVEL_INF);
 int init();
 
+#define CHAINBUS_RELAYS_COUNT 5
+static const struct gpio_dt_spec chainbus_relays[] = {
+    GPIO_DT_SPEC_GET(DT_ALIAS(chainbus_relay0), gpios),
+    GPIO_DT_SPEC_GET(DT_ALIAS(chainbus_relay1), gpios),
+    GPIO_DT_SPEC_GET(DT_ALIAS(chainbus_relay2), gpios),
+    GPIO_DT_SPEC_GET(DT_ALIAS(chainbus_relay3), gpios),
+    GPIO_DT_SPEC_GET(DT_ALIAS(chainbus_relay4), gpios),
+};
+
+
 int main(void)
 {
     if(init())
@@ -33,6 +43,28 @@ int main(void)
 
 int init(){
     int ret; 
+
+
+    for (int i = 0; i < CHAINBUS_RELAYS_COUNT; i++) {
+        if (!device_is_ready(chainbus_relays[i].port)) {
+            LOG_ERR("Error: Chainbus relays device %s is not ready\n", chainbus_relays[i].port->name);
+            return 1;
+        }
+        ret = gpio_pin_configure_dt(&chainbus_relays[i], GPIO_OUTPUT_ACTIVE);
+        if (ret < 0) {
+            LOG_ERR("Error %d: failed to configure Chainbus Relays pin %d\n", ret, chainbus_relays[i].pin);
+            return 1;
+        }
+    }
+
+    for(int i = 0; i<10; i++){
+        //gpio_pin_set_dt(&chainbus_relays[0], 1);
+        gpio_pin_toggle_dt(&chainbus_relays[0]);
+        k_msleep(500);
+    }
+    
+
+
     if(init_panel()){
         return EINVAL;
     }
