@@ -20,6 +20,12 @@ chainbus_spi: &spi3 {};
         chainbus-button2 = &hat1_button2;
         chainbus-button3 = &hat1_button3;
         chainbus-button4 = &hat1_button4;
+
+        chainbus-relay0 = &hat2_relay0;
+        chainbus-relay1 = &hat2_relay1;
+        chainbus-relay2 = &hat2_relay2;
+        chainbus-relay3 = &hat2_relay3;
+        chainbus-relay4 = &hat2_relay4;
     };
 
 
@@ -242,6 +248,53 @@ chainbus_spi: &spi3 {};
                 };
             };
 
+        };
+
+        hat_relay: hat2@2{
+            compatible = "konar,mms-hat";
+            reg = <2>;
+
+
+            slot2_i2c: i2c-bridge {
+                compatible = "konar,mms-hat-i2c-bridge";
+                i2c-bus = <&i2c2>; /* Physical I2C Controller */
+                #address-cells = <1>;
+                #size-cells = <0>;
+
+                expander2: gpio@20 {
+                    compatible = "nxp,pca9555";
+                    reg = <0x32>;
+                    gpio-controller;
+                    #gpio-cells = <2>;
+                    ngpios = <16>;
+                    status = "okay";
+                };
+            };
+
+            relays {
+                compatible = "gpio-leds";
+                    /* Pin 0 na porcie P0 ekspandera (P00 = 0, P07 = 7, P10 = 8, P17 = 15) */
+                hat2_relay0: relay_0{
+                    label="RELAY 0";
+                    gpios = <&expander2 0 GPIO_ACTIVE_HIGH>;
+                };
+                hat2_relay1: relay_1{
+                    label="RELAY 1";
+                    gpios = <&expander2 1 GPIO_ACTIVE_HIGH>;
+                };
+                hat2_relay2: relay_2{
+                    label="RELAY 2";
+                    gpios = <&expander2 2 GPIO_ACTIVE_HIGH>;
+                };
+                hat2_relay3: relay_3{
+                    label="RELAY 3";
+                    gpios = <&expander2 3 GPIO_ACTIVE_HIGH>;
+                };
+                hat2_relay4: relay_4{
+                    label="RELAY 4";
+                    gpios = <&expander2 4 GPIO_ACTIVE_HIGH>;
+                };
+            };
         };
 
     };
