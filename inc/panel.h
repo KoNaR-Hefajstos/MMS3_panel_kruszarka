@@ -19,7 +19,7 @@
 #define PANEL_PRIORITY 5
 
 #define CHAINBUS_LED_COUNT 5 
-#define CHAINBUS_BUTTON_COUNT 5 
+#define CHAINBUS_BUTTON_COUNT 6
 
 #define EXPANDER_PINOUTS_COUNT 16
 
@@ -45,6 +45,7 @@ static const struct gpio_dt_spec chainbus_button[] = {
     GPIO_DT_SPEC_GET(DT_ALIAS(chainbus_button2), gpios),
     GPIO_DT_SPEC_GET(DT_ALIAS(chainbus_button3), gpios),
     GPIO_DT_SPEC_GET(DT_ALIAS(chainbus_button4), gpios),
+    GPIO_DT_SPEC_GET(DT_ALIAS(chainbus_button5), gpios),
 };
 
 
@@ -69,7 +70,7 @@ enum PanelPins{
     CRUSHER_ROTATE_LEFT,
     CRUSHER_SPEED_DOWN,
     CRUSHER_STOP,
-    
+    RELAY0_TOGGLE,
 };
 
 

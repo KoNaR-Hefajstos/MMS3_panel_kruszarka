@@ -14,9 +14,11 @@
 
 #include "panel.h"
 #include "crusher.h"
+#include "relay.h"
 
 LOG_MODULE_REGISTER(main, LOG_LEVEL_INF);
 int init();
+
 
 int main(void)
 {
@@ -32,7 +34,10 @@ int main(void)
 
 
 int init(){
-    int ret; 
+    if(init_relay()){
+        return 1;
+    }
+
     if(init_panel()){
         return EINVAL;
     }
@@ -42,6 +47,7 @@ int init(){
         return 1;
     }
 
+    relay_start_thread();
     crusher_start_thread();
     panel_start_thread();
 

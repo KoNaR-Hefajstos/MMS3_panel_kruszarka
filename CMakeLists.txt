@@ -8,6 +8,7 @@ target_sources(app PRIVATE
     src/main.c
     src/panel.c
     src/crusher.c
+    src/relay.c
 )
 
 target_include_directories(app PRIVATE
