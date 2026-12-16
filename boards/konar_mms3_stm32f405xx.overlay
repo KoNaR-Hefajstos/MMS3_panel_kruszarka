@@ -20,6 +20,7 @@ chainbus_spi: &spi3 {};
         chainbus-button2 = &hat1_button2;
         chainbus-button3 = &hat1_button3;
         chainbus-button4 = &hat1_button4;
+        chainbus-button5 = &hat1_button5;
 
         chainbus-relay0 = &hat2_relay0;
         chainbus-relay1 = &hat2_relay1;
@@ -245,6 +246,10 @@ chainbus_spi: &spi3 {};
                 hat1_button4: button_4{
                     label = "BUTTON 4";
                     gpios = <&expander1 10 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+                };
+                hat1_button5: button_5{
+                    label = "BUTTON 5 RELAY";
+                    gpios = <&expander1 12 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
                 };
             };
 

@@ -1,10 +1,12 @@
 #include "panel.h"
+#include "relay.h"
 
 LOG_MODULE_REGISTER(panel, LOG_LEVEL_INF);
 
 
 static int raw_button_state[CHAINBUS_BUTTON_COUNT] = {0};
 static int stable_button_state[CHAINBUS_BUTTON_COUNT] = {0};
+static int prev_button_state[CHAINBUS_BUTTON_COUNT] = {0};
 static int64_t button_change_time[CHAINBUS_BUTTON_COUNT] = {0};
 
 
@@ -112,22 +114,31 @@ void operatePanel(void)
 
     read_buttons_debounced(buttons);
 
-    if (buttons[CRUSHER_STOP]) {
-        crusher_send_command(CRUSHER_CMD_STOP);
-        return;
+    if (buttons[RELAY0_TOGGLE] && !prev_button_state[RELAY0_TOGGLE]) {
+        bool enabled = (relay_requested_mask() & BIT(0)) == 0U;
+        int ret = relay_set_channel(0, enabled);
+
+        if (ret < 0) {
+            LOG_ERR("Failed to toggle relay 0: %d", ret);
+        } else {
+            LOG_INF("Relay 0 %s", enabled ? "ON" : "OFF");
+        }
     }
 
-    if (buttons[CRUSHER_SPEED_UP]) {
+    if (buttons[CRUSHER_STOP]) {
+        crusher_send_command(CRUSHER_CMD_STOP);
+    } else if (buttons[CRUSHER_SPEED_UP]) {
         crusher_send_command(CRUSHER_CMD_SPEED_UP);
-    }
-    else if (buttons[CRUSHER_SPEED_DOWN]) {
+    } else if (buttons[CRUSHER_SPEED_DOWN]) {
         crusher_send_command(CRUSHER_CMD_SPEED_DOWN);
-    }
-    else if (buttons[CRUSHER_ROTATE_LEFT]) {
+    } else if (buttons[CRUSHER_ROTATE_LEFT]) {
         crusher_send_command(CRUSHER_CMD_ROTATE_LEFT);
-    }
-    else if (buttons[CRUSHER_ROTATE_RIGHT]) {
+    } else if (buttons[CRUSHER_ROTATE_RIGHT]) {
         crusher_send_command(CRUSHER_CMD_ROTATE_RIGHT);
+    }
+
+    for (int i = 0; i < CHAINBUS_BUTTON_COUNT; i++) {
+        prev_button_state[i] = buttons[i];
     }
 }
 
